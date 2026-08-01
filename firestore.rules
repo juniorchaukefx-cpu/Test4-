@@ -1,0 +1,79 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Default Deny Catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- Validation Blueprints ---
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['id', 'email', 'licenseVerified', 'createdAt']) &&
+             data.keys().size() >= 4 && data.keys().size() <= 5 &&
+             data.id == request.auth.uid &&
+             data.email is string &&
+             data.licenseVerified is bool &&
+             data.createdAt is timestamp &&
+             (!data.keys().hasAll(['fcmToken']) || data.fcmToken is string);
+    }
+
+    function isValidTrade(data) {
+      return data.keys().hasAll(['symbol', 'type', 'entryPrice', 'userId', 'timestamp', 'reasons', 'riskReward', 'stopLoss', 'takeProfit']) &&
+             data.keys().size() == 9 &&
+             data.userId == request.auth.uid &&
+             data.symbol is string && data.symbol.size() <= 10 &&
+             data.type in ['BUY', 'SELL'] &&
+             data.entryPrice is number && data.entryPrice > 0 &&
+             data.timestamp == request.time &&
+             data.reasons is string && data.reasons.size() <= 2000 &&
+             data.riskReward is string &&
+             data.stopLoss is number && data.stopLoss >= 0 &&
+             data.takeProfit is number && data.takeProfit >= 0;
+    }
+
+    // --- Collection Rules ---
+
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUser(incoming());
+      allow update: if isOwner(userId) && isValidUser(incoming()) && 
+                    incoming().diff(existing()).affectedKeys().hasOnly(['licenseVerified', 'email', 'fcmToken']);
+    }
+
+    match /trades/{tradeId} {
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidTrade(incoming());
+      allow update: if isSignedIn() && isOwner(existing().userId) && isValidTrade(incoming()) &&
+                    incoming().diff(existing()).affectedKeys().hasOnly(['reasons', 'riskReward', 'stopLoss', 'takeProfit']);
+      allow delete: if isSignedIn() && isOwner(existing().userId);
+    }
+
+    match /_system_/{id} {
+      allow get: if true;
+    }
+  }
+}

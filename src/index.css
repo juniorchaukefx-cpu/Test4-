@@ -1,0 +1,85 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Space+Grotesk:wght@300;500;700&family=JetBrains+Mono:wght@400;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-brand-red: var(--accent-color, #ff0000);
+  --color-brand-dark-red: color-mix(in srgb, var(--accent-color, #ff0000), black 50%);
+  --color-cyber-black: #000000;
+  
+  --shadow-neon-brand: 0 0 20px var(--brand-glow, rgba(255, 0, 0, 0.4));
+  --shadow-neon-brand-strong: 0 0 35px var(--brand-glow, rgba(255, 0, 0, 0.6));
+}
+
+@layer base {
+  :root {
+    --accent-color: #ff0000;
+    --brand-glow: rgba(255, 0, 0, 0.4);
+  }
+
+  body {
+    @apply bg-black text-white font-medium selection:bg-brand-red/30 antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    background: radial-gradient(circle at center, #050505 0%, #000000 100%);
+  }
+}
+
+.glass-morphism {
+  @apply bg-black/80 backdrop-blur-3xl border border-white/10;
+}
+
+.cyber-card {
+  @apply bg-[#0f0f0f]/90 backdrop-blur-2xl border border-brand-red/25 rounded-3xl transition-all duration-500;
+  box-shadow: 0 8px 32px -1px rgba(0, 0, 0, 0.8), 0 0 15px -2px var(--brand-glow);
+}
+
+.cyber-card:hover {
+  @apply border-brand-red/40 bg-[#141414]/95;
+  box-shadow: 0 12px 48px -1px rgba(0, 0, 0, 0.9), 0 0 25px -1px var(--brand-glow);
+}
+
+.cyber-button {
+  @apply relative overflow-hidden px-8 py-4 rounded-2xl font-display font-black uppercase tracking-[0.25em] text-[10px] transition-all duration-500
+         bg-black border border-brand-red/40 hover:border-brand-red active:scale-[0.98] text-white;
+  box-shadow: 0 0 15px -2px var(--brand-glow);
+}
+
+.cyber-button:hover {
+  @apply bg-brand-red/10;
+  box-shadow: 0 0 25px 0px var(--brand-glow);
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
+}
+
+.trading-grid {
+  background-image: 
+    linear-gradient(rgba(255, 0, 0, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 0, 0, 0.03) 1px, transparent 1px);
+  background-size: 50px 50px;
+  mask-image: radial-gradient(circle at center, black, transparent 90%);
+}
+
+.neon-text-red {
+  text-shadow: 
+    0 0 10px rgba(255, 0, 0, 0.9), 
+    0 0 20px rgba(255, 0, 0, 0.6),
+    0 0 40px rgba(255, 0, 0, 0.3);
+}
+
+.neon-glow-white {
+  text-shadow: 
+    0 0 10px rgba(255, 255, 255, 0.8), 
+    0 0 20px rgba(255, 255, 255, 0.4);
+}
+
+@keyframes pulse-glow {
+  0% { box-shadow: 0 0 15px -2px var(--brand-glow); }
+  50% { box-shadow: 0 0 25px 2px var(--brand-glow); }
+  100% { box-shadow: 0 0 15px -2px var(--brand-glow); }
+}
+
+.animate-glow {
+  animation: pulse-glow 3s infinite ease-in-out;
+}

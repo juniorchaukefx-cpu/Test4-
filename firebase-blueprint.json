@@ -1,0 +1,54 @@
+{
+  "entities": {
+    "Trade": {
+      "title": "Trade Journal Entry",
+      "description": "Logs details of a forex trade",
+      "type": "object",
+      "properties": {
+        "symbol": { "type": "string" },
+        "type": { "type": "string", "enum": ["BUY", "SELL"] },
+        "entryPrice": { "type": "number" },
+        "stopLoss": { "type": "number" },
+        "takeProfit": { "type": "number" },
+        "riskReward": { "type": "string" },
+        "reasons": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "userId": { "type": "string" }
+      },
+      "required": ["symbol", "type", "entryPrice", "userId"]
+    },
+    "User": {
+      "title": "Application User",
+      "description": "Basic user profile data",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "email": { "type": "string" },
+        "licenseVerified": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "email"]
+    }
+  },
+  "firestore": {
+    "/trades/{tradeId}": {
+      "schema": "Trade",
+      "description": "Collection of trade logs"
+    },
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "/_system_/{id}": {
+      "schema": {
+        "title": "System Meta",
+        "description": "System status and meta information",
+        "type": "object",
+        "properties": {
+          "status": { "type": "string" }
+        }
+      },
+      "description": "Public system information for health checks"
+    }
+  }
+}

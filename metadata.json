@@ -1,0 +1,8 @@
+{
+  "name": "Remix: ATLASQUANT.AI",
+  "description": "Futuristic AI-driven forex trading dashboard for ATLASQUANT.AI, featuring advanced visualizations and real-time neural scanning.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": []
+}
